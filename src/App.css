@@ -1,0 +1,3939 @@
+/* ---- Shared ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.95em 1.5em;
+  background: var(--terracotta);
+  color: var(--cream-text);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  white-space: nowrap;
+  transition: background 0.3s var(--ease);
+
+  &:hover {
+    background: var(--espresso);
+  }
+}
+
+.arrow {
+  width: 20px;
+  height: 8px;
+  transition: transform 0.3s var(--ease);
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+}
+
+.btn:hover .arrow {
+  transform: translateX(4px);
+}
+
+/* ---- Header ----
+   Reference 1.png is a 1672x941 canvas and the nav lives INSIDE that frame, so
+   the header is taken out of flow and laid over the hero stage. Keeping it in
+   flow is what pushed the hero past one viewport. x% = px/1672, and because the
+   stage is locked to 16:9 one reference pixel is 0.0598vw on both axes. */
+
+.header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(16px, 4vw, 56px);
+  /* reference band is y0-89 with its content optically centred on y51 */
+  height: 9.458%;
+  padding: 0.778vw 2.871% 0 2.811%;
+  background: none;
+}
+
+/* the reference rule stops at the content edges, not the viewport edge */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 2.811%;
+  right: 2.871%;
+  bottom: 0;
+  height: 1px;
+  background: rgba(46, 27, 17, 0.22);
+}
+
+.header__logo {
+  font-family: "Avenir Next", "Jost", var(--font-body), sans-serif;
+  font-weight: 400;
+  font-size: max(13px, 1.2458vw);
+  letter-spacing: 0.487em;
+  text-transform: uppercase;
+  color: #301c14;
+  /* flex centring puts the line box, not the cap band, on the centreline */
+  position: relative;
+  top: 0.12vw;
+  white-space: nowrap;
+}
+
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 3.75vw;
+  margin-left: auto;
+}
+
+.header__nav a:not(.btn) {
+  position: relative;
+  top: 0.12vw;
+  font-weight: 600;
+  font-size: max(11px, 0.9605vw);
+  letter-spacing: -0.087em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease);
+  }
+
+  &:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* reference button: x1370-1624, y27-74, label 137 wide, arrow 20 wide */
+.header__cta.btn {
+  height: 2.871vw;
+  /* the reference leaves a wider gap before the button than between links */
+  margin-left: 0.36vw;
+  min-height: 30px;
+  padding: 0 1.854vw 0 2.333vw;
+  gap: 1.734vw;
+  font-size: max(9px, 0.873vw);
+  letter-spacing: 0.013em;
+  border-radius: 0.24vw;
+}
+
+.header__cta .arrow {
+  width: 1.196vw;
+  min-width: 14px;
+  height: 0.538vw;
+}
+
+.header__toggle {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  /* the header stops overlaying the photo and pushes the hero content down
+     instead, since below this width the stage is no longer a fixed 16:9 canvas
+     for it to sit over. `relative`, not `static`: the dropdown nav positions
+     itself with `top: 100%` against this element, so it still needs to be
+     the containing block. */
+  .header {
+    position: relative;
+    height: auto;
+    padding: clamp(14px, 2.6vw, 22px) clamp(20px, 2.9vw, 48px);
+  }
+
+  .header::after {
+    left: clamp(20px, 2.9vw, 48px);
+    right: clamp(20px, 2.9vw, 48px);
+  }
+
+  .header__logo {
+    letter-spacing: 0.3em;
+  }
+
+  .header__nav {
+    display: none;
+  }
+
+  /* 44x44 tap target (WCAG 2.5.5 / Apple HIG minimum) with the visual bars
+     kept at their original 32px width, centred inside the larger hit area */
+  .header__toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    span {
+      display: block;
+      width: 32px;
+      height: 2px;
+      background: var(--ink);
+      transition: transform 0.3s var(--ease);
+    }
+  }
+
+  .header.is-open .header__nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--cream);
+    padding: 20px 5.5% 28px;
+    gap: 20px;
+    border-bottom: 1px solid rgba(36, 28, 21, 0.12);
+  }
+
+  .header.is-open .header__nav a:not(.btn) {
+    top: 0;
+    letter-spacing: 0.06em;
+  }
+
+  .header.is-open .header__nav .btn {
+    margin-top: 4px;
+    height: auto;
+    padding: 0.95em 1.5em;
+    gap: 0.6em;
+    font-size: 14px;
+  }
+
+  .header.is-open .header__nav .arrow {
+    width: 20px;
+    height: 8px;
+  }
+
+  .header.is-open .header__toggle span:first-child {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+
+  .header.is-open .header__toggle span:last-child {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+}
+
+/* ---- Hero ----
+   Reproduces reference 1.png on its native 1672x941 canvas. The stage is the
+   whole hero: exact 16:9 so a 1920-wide viewport lands on 1080 with the header
+   included, and no scrolling. */
+
+.hero {
+  position: relative;
+  background: var(--cream);
+}
+
+.hero__stage {
+  position: relative;
+  width: 100%;
+  /* exact 16:9 so 1920w lands on 1080h; the header overlays this box */
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+/* The supplied asset already carries the cream wall, the window light and the
+   model at the reference position, so it is drawn 1:1 with no crop and no
+   filter. Verified: hair top y110, body x754-962, feet to y929 in both files.
+   Rendered as a CSS background (matching every other section's photo) rather
+   than an <img>, since an <img> element in this stack gets GPU-composited on
+   its own layer and is what gave the model her over-sharp, "animated" edge. */
+.hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('/images/1st image.png') center / cover no-repeat;
+}
+
+/* Reference caps are 330px tall; Anton's cap is 0.86em -> 383.7px = 22.9498vw.
+   The words sit in the negative space either side of the model, so nothing has
+   to be masked: MAY ends at x702 and RUE starts at x1057. */
+.hero__wordmark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  color: #2e1b11;
+  font-family: var(--font-display);
+  font-size: max(60px, 22.9498vw);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.hero__wordmark span {
+  position: absolute;
+  top: 37.662%;
+  white-space: nowrap;
+  transform-origin: left top;
+}
+
+/* MAY ink x93-702 */
+.hero__wordmark span:first-child {
+  left: 4.7327%;
+  transform: scaleX(0.9858);
+}
+
+/* RUE ink x1057-1603 */
+.hero__wordmark span:last-child {
+  left: 62.2996%;
+  transform: scaleX(1.0912);
+}
+
+.hero__eyebrow {
+  position: absolute;
+  left: 5.622%;
+  top: 20.403%;
+  z-index: 3;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: max(9px, 1.1352vw);
+  letter-spacing: 0.216em;
+  text-transform: uppercase;
+  line-height: 1.8177;
+}
+
+.hero__bottom {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+/* reference CTA: x83-312, y829-887 */
+.hero__cta.btn {
+  position: absolute;
+  left: 4.9641%;
+  top: 88.0978%;
+  width: 13.756%;
+  height: 6.2699%;
+  min-height: 34px;
+  justify-content: flex-start;
+  padding: 0 1.914vw 0 2.333vw;
+  gap: 1.974vw;
+  font-size: max(10px, 0.9605vw);
+  letter-spacing: 0.0592em;
+  border-radius: 0.24vw;
+}
+
+.hero__cta .arrow {
+  width: 1.435vw;
+  min-width: 16px;
+  height: 0.538vw;
+}
+
+.hero__meta {
+  position: absolute;
+  right: 5.323%;
+  top: 87.885%;
+  font-weight: 600;
+  font-size: max(9px, 0.9605vw);
+  letter-spacing: 0.158em;
+  text-transform: uppercase;
+  text-align: right;
+  line-height: 1.5567;
+}
+
+
+/* Below 820px the reference's 16:9 canvas is abandoned entirely: MAY and RUE
+   flank the model horizontally on desktop with the photo standing between
+   them, so the mobile equivalent keeps that relationship but rotates it into
+   a vertical stack (MAY, then the photo, then RUE) using flex `order` — no
+   markup changes, the DOM keeps its original order. */
+@media (max-width: 820px) {
+  .hero__stage {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 3.6vw, 26px);
+    padding-bottom: clamp(28px, 6vw, 44px);
+  }
+
+  .hero__eyebrow {
+    position: static;
+    order: 1;
+    margin: clamp(18px, 4vw, 30px) 5.5% 0;
+    font-size: clamp(11px, 2.8vw, 14px);
+  }
+
+  /* lets MAY and RUE become direct flex items of the stage, instead of being
+     trapped inside their parent's absolute-positioned box */
+  .hero__wordmark {
+    display: contents;
+    font-size: clamp(88px, 44vw, 220px);
+  }
+
+  .hero__wordmark span {
+    position: static;
+    display: block;
+    width: 100%;
+    padding: 0 5.5%;
+    text-align: left;
+    transform: none;
+  }
+
+  .hero__wordmark span:first-child {
+    order: 2;
+  }
+
+  .hero__wordmark span:last-child {
+    order: 4;
+  }
+
+  .hero__photo {
+    position: static;
+    order: 3;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+  }
+
+  .hero__bottom {
+    position: static;
+    inset: auto;
+    order: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 0 5.5%;
+  }
+
+  .hero__cta.btn {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0.95em 1.5em;
+    gap: 0.6em;
+    font-size: 14px;
+  }
+
+  .hero__cta .arrow {
+    width: 20px;
+    min-width: 0;
+    height: 8px;
+  }
+
+  .hero__meta {
+    position: static;
+    text-align: left;
+  }
+}
+
+/* ---- Work ---- */
+
+.work {
+  background: #29160d url('/images/2nd image.png') center / cover;
+  color: #f4e9dd;
+}
+
+/* Measured off reference 2.png at its native 1672px: header band 228, content
+   grid 610, ticker 74 (total 912, with a 29px sliver of the next section
+   visible below that). Each region carries its own explicit height rather than
+   a share of one aspect-ratio canvas, so none can absorb slack from the others.
+   Heights are expressed as px/1672 in vw with NO ceiling, so the section keeps
+   the reference's 1.83:1 aspect at every width the way the sibling sections'
+   aspect-ratio stages do — at 1920 that is 262 + 700 + 85 = 1047. Capping them
+   at the reference's native pixel values instead renders the section 16%
+   flatter than the reference, because the columns still span the full width. */
+.work__stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* header band: reference divider sits at y228 */
+.work__heading {
+  position: relative;
+  flex-shrink: 0;
+  height: 13.636vw;
+  display: flex;
+  /* flex-start, not flex-end/center: the reference sets the cap top at y67,
+     i.e. 29% down the band, so the headline is anchored near the top and the
+     slack sits underneath it */
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 20px;
+  /* bottom padding trimmed so top padding + the single headline line fit the
+     explicit band height exactly; it only does real work in the mobile
+     fallback below, where the band goes back to height: auto */
+  padding: 3.82vw clamp(24px, 3.7vw, 62px) clamp(24px, 2vw, 32px);
+  border-bottom: 1px solid rgba(244, 233, 221, 0.65);
+}
+
+.work__heading h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.16em;
+  max-width: 85%;
+  font-family: var(--font-display);
+  /* reference cap is 116 of 1672; Anton's cap is 0.86em, so 135/1672 = 8.067vw
+     (155px at 1920) */
+  font-size: max(56px, 8.067vw);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f5e6d6;
+  -webkit-text-stroke: 0.035em #29160d;
+}
+
+/* reference mark is 113x115 against a 116px cap, so it tracks the cap height
+   almost exactly; kept in em so it scales with the headline automatically */
+.work__heading-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.84em;
+  height: 0.84em;
+  vertical-align: middle;
+  border: 1px solid rgba(244, 233, 221, 0.8);
+  border-radius: 0.17em;
+}
+
+.work__heading p {
+  position: absolute;
+  top: clamp(40px, 4vw, 66px);
+  right: clamp(24px, 3.7vw, 62px);
+  margin: 0;
+  font-size: clamp(14px, 1.2vw, 18px);
+  white-space: nowrap;
+}
+
+/* content grid: reference band runs y228 to y838, i.e. 610 tall. Column widths
+   are untouched; grid's implicit align-items: stretch keeps all three panels at
+   the row height. */
+.work__templates {
+  position: relative;
+  flex-shrink: 0;
+  height: 36.483vw;
+  display: grid;
+  grid-template-columns: minmax(180px, 0.82fr) minmax(380px, 2.95fr) minmax(180px, 0.82fr);
+}
+
+.work__card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(28px, 3vw, 50px);
+  border-right: 1px solid rgba(244, 233, 221, 0.4);
+  background: rgba(19, 10, 6, 0.18);
+  transition: background-color 0.35s ease, transform 0.2s ease-out;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.work__card:hover,
+.work__card:focus-within {
+  background-color: rgba(244, 233, 221, 0.14);
+}
+
+.work__card--side h3 {
+  position: relative;
+  width: fit-content;
+}
+
+.work__card--side h3::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  height: 1px;
+  background: var(--terracotta);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease);
+}
+
+.work__card--side:hover h3::after,
+.work__card--side:focus-within h3::after {
+  transform: scaleX(1);
+}
+
+.work__card-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.work__card:hover .work__card-reveal,
+.work__card:focus-within .work__card-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.work__card:last-child {
+  border-right: 0;
+}
+
+/* reference side caps are 15.5 (~23px Archivo) with a 30px line pitch, and the
+   tracking measures ~0.13em rather than the 0.22em this previously carried */
+.work__card h3 {
+  font-size: max(16px, 1.376vw);
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.work__card h3 span {
+  display: block;
+}
+
+.work__card--feature {
+  background: rgba(244, 233, 221, 0.06);
+}
+
+/* reference caps are 29.5 (~43px Archivo) on a 47px line pitch */
+.work__card--feature h3 {
+  font-size: max(28px, 2.572vw);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+
+.work__card--feature p {
+  margin-top: max(18px, 2.153vw);
+  font-size: max(13px, 1.017vw);
+}
+
+.work__play {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  /* reference leaves 46 between the description and the play circle */
+  margin-top: max(24px, 2.75vw);
+  color: inherit;
+  text-transform: uppercase;
+}
+
+/* reference play circle measures 77x77 of 1672 */
+.work__play-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: max(48px, 4.605vw);
+  height: max(48px, 4.605vw);
+  background: var(--terracotta);
+  border-radius: 50%;
+  transition: background-color 0.3s var(--ease);
+}
+
+.work__play:hover .work__play-icon {
+  background: var(--espresso);
+}
+
+.play-icon {
+  width: 38%;
+  height: 38%;
+  margin-left: 3px;
+  fill: var(--cream-text);
+}
+
+.work__play > span:last-child {
+  font-size: max(11px, 0.873vw);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* ticker band: reference runs y838 to y912, i.e. 74 tall, labels centred */
+.work__rhythm {
+  position: relative;
+  flex-shrink: 0;
+  height: 4.426vw;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid rgba(244, 233, 221, 0.55);
+  color: #d36850;
+  font-size: clamp(12px, 1vw, 16px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.work__rhythm-track {
+  display: flex;
+  width: max-content;
+  /* the band is now a flex container, so without this the marquee track would
+     be shrunk to the band width and the loop would break */
+  flex-shrink: 0;
+  animation: work-rhythm-scroll 58s linear infinite;
+}
+
+.work__rhythm-unit {
+  display: flex;
+  align-items: center;
+  gap: clamp(15px, 3vw, 58px);
+  padding-right: clamp(15px, 3vw, 58px);
+}
+
+.work__rhythm-unit > span {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(15px, 3vw, 58px);
+}
+
+.work__rhythm i {
+  font-style: normal;
+}
+
+@keyframes work-rhythm-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work__rhythm-track {
+    animation: none;
+  }
+
+  .formats__card--paid,
+  .formats__photo,
+  .arrow,
+  .process__shot,
+  .process__ico {
+    transition: none;
+  }
+
+  .formats__card:hover .formats__photo,
+  .formats__card:hover .arrow,
+  .process__step:hover .process__shot,
+  .process__step:hover .process__ico {
+    transform: none;
+  }
+}
+
+@media (max-width: 820px) {
+  /* below this width the heading wraps and cards stack by content, so the three
+     regions drop their desktop heights and size themselves instead */
+  .work__heading,
+  .work__templates,
+  .work__rhythm {
+    height: auto;
+  }
+
+  .work__heading {
+    display: block;
+    min-height: clamp(190px, 24vw, 228px);
+    padding-top: clamp(30px, 5vw, 52px);
+  }
+
+  .work__heading h2 {
+    max-width: none;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .work__heading p {
+    position: static;
+    margin-top: 20px;
+  }
+
+  .work__templates {
+    grid-template-columns: 1fr 1.6fr 1fr;
+    min-height: clamp(410px, 58vw, 548px);
+  }
+
+  .work__card {
+    padding: 24px;
+  }
+
+  .work__rhythm {
+    padding: 24px 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .work__heading h2 {
+    font-size: clamp(46px, 13vw, 72px);
+  }
+
+  .work__templates {
+    grid-template-columns: 1fr;
+  }
+
+  .work__card {
+    min-height: 200px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(244, 233, 221, 0.4);
+  }
+
+  .work__card--feature {
+    min-height: 310px;
+  }
+
+  .work__card:last-child {
+    border-bottom: 0;
+  }
+
+  .work__card-reveal {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+/* ---- Authentic ----
+   Laid out against a fixed 1672x941 stage so every element can sit at the
+   exact percentage it occupies in the reference art. */
+
+.authentic {
+  overflow: hidden;
+  background: #f3e7d9;
+  color: #28150b;
+}
+
+.authentic__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+}
+
+/* Window light, held well back so it reads as daylight rather than stripes. */
+.authentic__light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('/images/3rd image.png') center / cover;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+/* Spans the full stage height so children's top percentages resolve against
+   the stage, not a collapsed box. */
+.authentic__content {
+  position: absolute;
+  left: 5.56%;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 60%;
+}
+
+.authentic__heading {
+  position: absolute;
+  top: 29.4%;
+  left: 0;
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-size: 8.79vw;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.116;
+  text-transform: uppercase;
+  color: inherit;
+  white-space: nowrap;
+  /* The reference condenses this headline hard; 0.55 is the widest setting at
+     which "REAL LIFE." still clears the card stack. scaleX shrinks paint but
+     not layout, so the box is widened by 1/0.55 to compensate. */
+  transform: scaleX(0.55);
+  transform-origin: left top;
+  width: 181.8%;
+}
+
+.authentic__heading-line {
+  display: block;
+}
+
+/* The reference tracks its first line noticeably wider than its second. */
+.authentic__heading-line:first-child {
+  letter-spacing: 0.087em;
+}
+
+.authentic__heading-line:last-child {
+  display: flex;
+  align-items: center;
+  gap: 0.179em;
+}
+
+/* Width and radius are pre-divided by the heading's scaleX so the chip renders
+   square at ~0.85x cap height, as in the reference. */
+.authentic__heading-chip {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.249em;
+  height: 0.687em;
+  border-radius: 0.173em / 0.095em;
+  background: linear-gradient(135deg, #e9c9b3, #c1604a);
+}
+
+.authentic__subtext {
+  position: absolute;
+  top: 67.9%;
+  left: 0;
+  margin: 0;
+  font-size: clamp(13px, 1.08vw, 20px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: inherit;
+}
+
+.authentic__cta {
+  position: absolute;
+  top: 75.2%;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  color: var(--terracotta);
+  font-size: clamp(11px, 0.86vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.authentic__cta .arrow {
+  width: 2.1em;
+  height: 0.7em;
+}
+
+.authentic__cta .arrow path {
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.authentic__cta:hover .arrow {
+  transform: translateX(4px);
+}
+
+/* Measured at 1920: "REAL LIFE." ink ended at x1025 while the front card's
+   rotated edge began at x1005 — a real 20px overlap. Narrowing
+   .authentic__content would not have helped, because the headline is nowrap at
+   8.79vw and its ink (912px) is already narrower than its 1152px box; the ink
+   position is a function of font-size and scaleX only. So the whole stack is
+   shifted right instead, which leaves every card's size, rotation, layering and
+   play-button position untouched. 3.9% of the stage = 75px at 1920, giving a
+   ~55px gap, and it stays proportional at other widths. */
+.authentic__stack {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform: translateX(3.9%);
+}
+
+.authentic__photo {
+  position: absolute;
+  pointer-events: auto;
+  border: 0.42vw solid #f6ede0;
+  border-radius: 0.5vw;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 1.1vw 2.4vw rgba(58, 40, 26, 0.16);
+  transition: transform 0.55s var(--ease), box-shadow 0.45s var(--ease);
+}
+
+.authentic__photo--front {
+  left: 53.2%;
+  top: 6.6%;
+  width: 22.4%;
+  height: 69%;
+  z-index: 3;
+  transform: rotate(-2.5deg);
+  background-image: linear-gradient(160deg, #f2e6d8, #cda98c);
+}
+
+.authentic__photo--mid {
+  left: 70.5%;
+  top: 13%;
+  width: 21%;
+  height: 66%;
+  z-index: 2;
+  transform: rotate(5deg);
+  background-image: linear-gradient(160deg, #e3c9b3, #bb9075);
+}
+
+.authentic__photo--back {
+  left: 83%;
+  top: 23%;
+  width: 19.5%;
+  height: 60%;
+  z-index: 1;
+  transform: rotate(9deg);
+  background-image: linear-gradient(160deg, #ded0c1, #a9836a);
+}
+
+/* Hover the stack: the fan opens out and lifts. */
+.authentic__stack:hover .authentic__photo--front,
+.authentic__stack:focus-within .authentic__photo--front {
+  transform: rotate(-5deg) translate(-2%, -2%);
+}
+
+.authentic__stack:hover .authentic__photo--mid,
+.authentic__stack:focus-within .authentic__photo--mid {
+  transform: rotate(7deg) translate(1%, -3%);
+}
+
+.authentic__stack:hover .authentic__photo--back,
+.authentic__stack:focus-within .authentic__photo--back {
+  transform: rotate(12deg) translate(4%, -2%);
+}
+
+/* Hovering one card straightens it and brings it forward. */
+.authentic__photo:hover {
+  z-index: 4;
+}
+
+.authentic__stack .authentic__photo:hover {
+  transform: rotate(0deg) translateY(-1.4%) scale(1.04);
+  box-shadow: 0 1.8vw 3.4vw rgba(58, 40, 26, 0.26);
+}
+
+.authentic__play {
+  position: absolute;
+  left: 8%;
+  bottom: 7%;
+  display: grid;
+  place-items: center;
+  width: 22%;
+  aspect-ratio: 1;
+  background: var(--terracotta);
+  border-radius: 50%;
+  transition: background-color 0.3s var(--ease);
+}
+
+.authentic__play:hover {
+  background: var(--espresso);
+}
+
+.authentic__rhythm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 88.2%;
+  bottom: 3.1%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid rgba(40, 21, 11, 0.28);
+  border-bottom: 1px solid rgba(40, 21, 11, 0.16);
+  color: #28150b;
+  font-size: clamp(9px, 0.78vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.authentic__rhythm-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: clamp(10px, 1.4vw, 26px);
+  width: 100%;
+  margin: 0;
+  padding: 0 clamp(16px, 2.4vw, 44px);
+}
+
+.authentic__rhythm-track > span {
+  white-space: nowrap;
+}
+
+.authentic__rhythm-accent {
+  color: var(--terracotta);
+}
+
+.authentic__rhythm i {
+  font-style: normal;
+  opacity: 0.4;
+}
+
+/* Below the desktop reference the fixed stage would crush the type, so the
+   section falls back to normal flow with the same visual order. */
+@media (max-width: 900px) {
+  .authentic__stage {
+    aspect-ratio: auto;
+    padding: clamp(48px, 8vw, 90px) clamp(24px, 5.5vw, 62px) 0;
+  }
+
+  .authentic__light {
+    opacity: 0.3;
+  }
+
+  .authentic__content,
+  .authentic__heading,
+  .authentic__subtext,
+  .authentic__cta {
+    position: static;
+    width: auto;
+  }
+
+  .authentic__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(16px, 3vw, 26px);
+  }
+
+  .authentic__heading {
+    font-size: 11.4vw;
+    width: 155.5%;
+  }
+
+  .authentic__stack {
+    position: relative;
+    inset: auto;
+    width: min(100%, 460px);
+    margin: clamp(36px, 7vw, 64px) auto 0;
+    aspect-ratio: 4 / 3.3;
+    /* the desktop shift would break this centred stack */
+    transform: none;
+  }
+
+  .authentic__photo {
+    border-width: 5px;
+    border-radius: 12px;
+    box-shadow: 0 16px 34px rgba(58, 40, 26, 0.2);
+  }
+
+  .authentic__photo--front { left: 0; top: 0; width: 58%; height: 92%; }
+  .authentic__photo--mid { left: 32%; top: 5%; width: 52%; height: 86%; }
+  .authentic__photo--back { left: 58%; top: 11%; width: 48%; height: 79%; }
+
+  .authentic__stack .authentic__photo:hover {
+    box-shadow: 0 22px 44px rgba(58, 40, 26, 0.3);
+  }
+
+  .authentic__rhythm {
+    position: static;
+    margin-top: clamp(44px, 8vw, 80px);
+    padding: 18px 0;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 620px) {
+  .authentic__heading {
+    font-size: 13.6vw;
+  }
+
+  /* One cycle of the phrases is all that fits legibly on a phone. */
+  .authentic__rhythm-track > *:nth-child(n + 6) {
+    display: none;
+  }
+
+  .authentic__rhythm {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .authentic__rhythm-track {
+    gap: 8px;
+    padding: 0 14px;
+  }
+}
+
+/* ---- Campaigns ----
+   Locked to 100vh and sized against the 1672x941 reference: every value below
+   is a measured pixel distance from that art converted to vh/% (px/941*100),
+   so the composition keeps the reference's real proportions instead of being
+   a scaled-down copy of it. */
+
+.campaigns {
+  overflow: hidden;
+  background: #1c120c url('/images/2nd image.png') center / cover;
+  color: #e0d2c0;
+}
+
+.campaigns__stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* ---- left column ---- */
+
+.campaigns__intro {
+  position: absolute;
+  left: 3.53%;
+  top: 0;
+  bottom: 0;
+  width: 28%;
+  z-index: 2;
+}
+
+/* Reference cap height 116px on a 941px canvas => 12.3vh of caps.
+   Oswald's cap is 0.81em, so font-size = 116/0.81 = 143px = 15.2vh. */
+.campaigns__heading {
+  position: absolute;
+  top: 11.63%;
+  left: 0;
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-size: clamp(34px, min(15.2vh, 8.553vw), 168px);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  color: #e8dac6;
+  white-space: nowrap;
+  transform: scaleX(0.505);
+  transform-origin: left top;
+  width: 198%;
+}
+
+.campaigns__heading-line {
+  display: flex;
+  align-items: center;
+  gap: 0.277em;
+}
+
+/* Width pre-divided by the heading's scaleX so it renders at the reference's
+   85x114px proportion rather than being squashed with the text. */
+.campaigns__heading-chip {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.177em;
+  height: 0.797em;
+  border-radius: 0.2em / 0.115em;
+  background: linear-gradient(150deg, #d8a684, #8a4a30);
+}
+
+.campaigns__subtext {
+  position: absolute;
+  top: 42.8%;
+  left: 0;
+  margin: 0;
+  font-size: clamp(13px, min(2.18vh, 1.226vw), 24px);
+  font-weight: 400;
+  line-height: 1.51;
+  color: #ddcdb9;
+}
+
+.campaigns__scroll {
+  position: absolute;
+  left: 0;
+  top: 75.6%;
+  display: flex;
+  flex-direction: column;
+  gap: 3.6vh;
+  color: var(--terracotta);
+  font-size: clamp(10px, min(1.49vh, 0.837vw), 17px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.campaigns__scroll-arrow {
+  position: relative;
+  width: 1px;
+  height: 4.78vh;
+  background: currentColor;
+  transition: transform 0.35s var(--ease);
+}
+
+.campaigns__scroll-arrow::after,
+.campaigns__scroll-arrow::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 1.3vh;
+  background: currentColor;
+}
+
+.campaigns__scroll-arrow::before {
+  transform: rotate(38deg);
+  transform-origin: bottom center;
+}
+
+.campaigns__scroll-arrow::after {
+  transform: rotate(-38deg);
+  transform-origin: bottom center;
+}
+
+.campaigns__scroll:hover .campaigns__scroll-arrow {
+  transform: translateY(4px);
+}
+
+/* ---- card deck ---- */
+
+.campaigns__deck {
+  position: absolute;
+  left: 32.18%;
+  right: 2.69%;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.campaigns__peek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border: 1px solid rgba(224, 210, 192, 0.22);
+  border-radius: 1.3vh;
+  background: rgba(58, 38, 26, 0.55);
+  overflow: hidden;
+}
+
+.campaigns__peek--top {
+  top: 0;
+  height: 5.74%;
+}
+
+.campaigns__peek--bottom {
+  top: 83.63%;
+  bottom: 0;
+}
+
+.campaigns__peek span {
+  position: absolute;
+  left: 7%;
+  font-size: clamp(12px, min(2.55vh, 1.435vw), 28px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ddcdb9;
+}
+
+.campaigns__peek--top span {
+  bottom: 22%;
+}
+
+.campaigns__peek--bottom span {
+  top: 16%;
+}
+
+.campaigns__card {
+  position: absolute;
+  left: 0;
+  top: 8.18%;
+  width: 100%;
+  height: 74.07%;
+  display: grid;
+  grid-template-columns: 36.4% 63.6%;
+  border: 1px solid rgba(224, 210, 192, 0.3);
+  border-radius: 1.3vh;
+  background: #241710;
+  overflow: hidden;
+}
+
+.campaigns__panel {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 11.3vh 4.9vh 0 8.1vh;
+  overflow: hidden;
+}
+
+.campaigns__brand {
+  margin: 0;
+  font-size: clamp(11px, min(2.55vh, 1.435vw), 28px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+.campaigns__brand::after {
+  content: '';
+  display: block;
+  margin-top: 1.25em;
+  border-bottom: 1px solid rgba(224, 210, 192, 0.24);
+}
+
+/* Reference caps are 71px tall and the line reads ~0.59x its natural width. */
+.campaigns__title {
+  margin: 0.35em 0 0;
+  font-family: 'Oswald', var(--font-display);
+  font-size: clamp(24px, min(9.35vh, 5.263vw), 104px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #ece0cf;
+  white-space: nowrap;
+  transform: scaleX(0.52);
+  transform-origin: left center;
+  width: 192.3%;
+}
+
+.campaigns__nav {
+  display: flex;
+  gap: 1.2vh;
+  margin-top: 2.2vh;
+}
+
+.campaigns__nav button {
+  display: grid;
+  place-items: center;
+  width: min(4.78vh, 2.69vw);
+  height: min(4.78vh, 2.69vw);
+  border: 1px solid rgba(224, 210, 192, 0.55);
+  border-radius: 50%;
+  color: #e8dac6;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.campaigns__nav button:hover {
+  background: #e8dac6;
+  color: #241710;
+}
+
+.campaigns__nav .arrow {
+  width: min(1.9vh, 1.07vw);
+  height: min(0.95vh, 0.53vw);
+}
+
+.campaigns__nav .arrow path {
+  stroke-width: 2.4;
+}
+
+.campaigns__nav button:first-child .arrow {
+  transform: rotate(180deg);
+}
+
+.campaigns__stats {
+  margin: 4.9vh 0 0;
+  padding-top: 3vh;
+  border-top: 1px solid rgba(224, 210, 192, 0.24);
+}
+
+.campaigns__stats > div + div {
+  margin-top: 3.05vh;
+}
+
+.campaigns__stats dt {
+  font-size: clamp(13px, min(2.06vh, 1.16vw), 23px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #ece0cf;
+}
+
+.campaigns__stats dd {
+  margin: 0.45em 0 0;
+  font-size: clamp(9px, min(1.33vh, 0.748vw), 15px);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(221, 205, 185, 0.75);
+}
+
+.campaigns__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2em;
+  margin-top: 5vh;
+  padding: 0 1.4em;
+  height: 6.2vh;
+  background: var(--terracotta);
+  border-radius: 3px;
+  color: #f6ece0;
+  font-size: clamp(9px, min(1.62vh, 0.911vw), 18px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.3s var(--ease);
+}
+
+.campaigns__cta:hover {
+  background: #9d4534;
+}
+
+.campaigns__cta .arrow {
+  width: min(2.6vh, 1.46vw);
+  height: min(0.9vh, 0.51vw);
+  flex-shrink: 0;
+}
+
+.campaigns__cta:hover .arrow {
+  transform: translateX(4px);
+}
+
+/* ---- media ----
+   The card is a grid with an explicit height, so this column already has a
+   real contained height; the hero fills it and the clips are absolute so
+   they can never push it taller. */
+
+.campaigns__media {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.campaigns__hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-position: center;
+  background-size: cover;
+}
+
+.campaigns__hero--0 { background-image: linear-gradient(145deg, #d8b391 0%, #8d5a3c 55%, #33200f 100%); }
+.campaigns__hero--1 { background-image: linear-gradient(145deg, #cfb59c 0%, #7c5540 55%, #2c1d12 100%); }
+.campaigns__hero--2 { background-image: linear-gradient(145deg, #e0bb96 0%, #96613f 55%, #38240f 100%); }
+
+/* Reference thumbnails are 170x275px inside a 693x697 photo area. */
+.campaigns__clips {
+  position: absolute;
+  right: 5.6%;
+  top: 14.1%;
+  bottom: 4.9%;
+  width: 24.5%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2%;
+}
+
+.campaigns__clip {
+  position: relative;
+  flex: 1;
+  border: 1px solid rgba(236, 224, 207, 0.5);
+  border-radius: 1.1vh;
+  background-position: center;
+  background-size: cover;
+  overflow: hidden;
+}
+
+.campaigns__clip--0 { background-image: linear-gradient(160deg, #cdae90, #4a2e1c); }
+.campaigns__clip--1 { background-image: linear-gradient(160deg, #c2a288, #422818); }
+
+.campaigns__clip button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: min(5.5vh, 3.11vw);
+  height: min(5.5vh, 3.11vw);
+  border: 1px solid rgba(246, 236, 224, 0.85);
+  border-radius: 50%;
+  transition: background-color 0.3s var(--ease);
+}
+
+.campaigns__clip button:hover {
+  background: rgba(246, 236, 224, 0.22);
+}
+
+.campaigns__clip .play-icon {
+  width: 38%;
+  height: 38%;
+  margin-left: 8%;
+  fill: #f6ece0;
+}
+
+/* ---- ticker ---- */
+
+.campaigns__ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  background: #1c120c;
+  border-top: 1px solid rgba(224, 210, 192, 0.14);
+  color: var(--terracotta);
+  font-size: clamp(9px, min(1.49vh, 0.837vw), 17px);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.campaigns__ticker-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+  margin: 0;
+  padding: 0 clamp(16px, 2.4vw, 44px);
+}
+
+.campaigns__ticker-track > span {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(10px, 1.7vw, 32px);
+  white-space: nowrap;
+}
+
+.campaigns__ticker-track i {
+  font-style: normal;
+  opacity: 0.55;
+}
+
+/* The 100vh composition holds its desktop shape down to phone widths, where
+   a 32/68 split stops being usable; only below that does it fall back to a
+   normal-flow stacked layout with the same visual order. */
+@media (max-width: 680px) {
+  .campaigns__stage {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    padding: clamp(40px, 9vw, 64px) clamp(20px, 5vw, 40px) 0;
+  }
+
+  .campaigns__intro,
+  .campaigns__heading,
+  .campaigns__subtext,
+  .campaigns__scroll,
+  .campaigns__deck {
+    position: static;
+    inset: auto;
+    width: auto;
+  }
+
+  .campaigns__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(16px, 4vw, 26px);
+  }
+
+  .campaigns__heading {
+    font-size: 15vw;
+    width: 198%;
+  }
+
+  .campaigns__subtext,
+  .campaigns__scroll {
+    font-size: clamp(13px, 3.6vw, 18px);
+  }
+
+  .campaigns__scroll {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.2em;
+  }
+
+  .campaigns__scroll-arrow {
+    height: 2.4em;
+  }
+
+  .campaigns__scroll-arrow::after,
+  .campaigns__scroll-arrow::before {
+    height: 0.6em;
+  }
+
+  .campaigns__deck {
+    margin-top: clamp(32px, 7vw, 52px);
+  }
+
+  .campaigns__peek {
+    position: relative;
+    height: clamp(48px, 11vw, 72px);
+    top: auto;
+    bottom: auto;
+    margin: 0;
+  }
+
+  .campaigns__peek span {
+    top: 50%;
+    bottom: auto;
+    font-size: clamp(12px, 3.4vw, 18px);
+    transform: translateY(-50%);
+  }
+
+  .campaigns__card {
+    position: relative;
+    inset: auto;
+    top: auto;
+    height: auto;
+    margin: 10px 0;
+    grid-template-columns: 1fr;
+    border-radius: 10px;
+  }
+
+  .campaigns__panel {
+    height: auto;
+    padding: clamp(22px, 6vw, 36px);
+  }
+
+  .campaigns__brand {
+    font-size: clamp(11px, 3.2vw, 16px);
+  }
+
+  .campaigns__title {
+    font-size: clamp(24px, 11vw, 54px);
+    margin-top: 0.6em;
+  }
+
+  .campaigns__nav {
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .campaigns__nav button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .campaigns__nav .arrow {
+    width: 16px;
+    height: 8px;
+  }
+
+  .campaigns__stats {
+    padding-top: 20px;
+  }
+
+  .campaigns__stats > div + div {
+    margin-top: 14px;
+  }
+
+  .campaigns__stats dt {
+    font-size: clamp(14px, 4.2vw, 20px);
+  }
+
+  .campaigns__stats dd {
+    font-size: clamp(9px, 2.8vw, 12px);
+  }
+
+  .campaigns__cta {
+    height: 48px;
+    margin-top: 22px;
+    font-size: clamp(10px, 3vw, 13px);
+  }
+
+  .campaigns__cta .arrow {
+    width: 22px;
+    height: 8px;
+  }
+
+  .campaigns__media {
+    height: auto;
+    aspect-ratio: 16 / 11;
+  }
+
+  .campaigns__clip button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .campaigns__ticker {
+    position: static;
+    height: auto;
+    margin-top: clamp(32px, 7vw, 52px);
+    padding: 16px 0;
+    font-size: 11px;
+  }
+
+  .campaigns__ticker-track {
+    padding: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .campaigns__ticker-track > span:nth-child(n + 4) {
+    display: none;
+  }
+
+  .campaigns__ticker {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+  }
+}
+
+/* ---- Formats ----
+   Reproduces reference 5.png on its native 1672x941 canvas. Because the stage
+   keeps that aspect ratio, every px in the reference maps to px/16.72 vw, so
+   the values below are measured reference coordinates, not estimates. */
+
+.formats {
+  overflow: hidden;
+  background: #f0e4d8 url('/images/3rd image.png') center / cover no-repeat;
+  color: #2a1a10;
+}
+
+.formats__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+}
+
+/* ---- header ---- */
+
+.formats__cats {
+  position: absolute;
+  top: 5.11%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.55vw;
+  font-family: var(--font-body);
+  font-size: 1vw;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #2a1a10;
+}
+
+.formats__cats i {
+  font-style: normal;
+  opacity: 0.55;
+}
+
+/* Reference caps are 106px tall and the line runs ~0.77x its natural width. */
+.formats__heading {
+  position: absolute;
+  top: 8.07%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-size: 7.83vw;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  color: #2a1a10;
+  white-space: nowrap;
+  /* reference headline sits 19px right of the canvas centre */
+  transform: translateX(1.14%) scaleX(0.677);
+}
+
+.formats__sub {
+  position: absolute;
+  top: 23.61%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 1.245vw;
+  font-weight: 400;
+  color: #2a1a10;
+}
+
+/* ---- grid ---- */
+
+.formats__grid {
+  position: absolute;
+  left: 1.435%;
+  right: 1.435%;
+  top: 29.01%;
+  height: 67.8%;
+  display: grid;
+  grid-template-columns: 648fr 503fr 467fr;
+  grid-template-rows: 343fr 292fr;
+  gap: 0.18vw;
+}
+
+.formats__card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(42, 26, 16, 0.55);
+}
+
+/* Paid Social Ads is the one dominant panel, so it carries the cursor-tilt
+   parallax (same technique as .work__card); the other three are strips and
+   would read as busy with a tilt, so they keep the plain zoom + arrow-slide. */
+.formats__card--paid {
+  transition: transform 0.2s ease-out;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.formats__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-position: center;
+  background-size: cover;
+  transition: transform 0.6s var(--ease);
+}
+
+.formats__card:hover .formats__photo {
+  transform: scale(1.045);
+}
+
+.formats__card:hover .arrow {
+  transform: translateX(4px);
+}
+
+/* ---- left: paid social ads ---- */
+
+.formats__card--paid {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.formats__photo--paid {
+  background-image: linear-gradient(155deg, #c4705a 0%, #b1573d 45%, #7d3a26 100%);
+}
+
+.formats__paid-title {
+  position: absolute;
+  left: 6%;
+  top: 23.4%;
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-size: 7.06vw;
+  font-weight: 500;
+  line-height: 0.958;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #f6ece0;
+  white-space: nowrap;
+  transform: scaleX(0.541);
+  transform-origin: left top;
+  width: 185%;
+}
+
+.formats__paid-title span {
+  display: block;
+}
+
+.formats__rule {
+  position: absolute;
+  left: 6%;
+  top: 64.1%;
+  width: 35.3%;
+  height: 1px;
+  background: rgba(246, 236, 224, 0.7);
+}
+
+.formats__paid-copy {
+  position: absolute;
+  left: 6%;
+  top: 66.6%;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.08vw;
+  font-weight: 400;
+  color: #f6ece0;
+}
+
+.formats__paid-arrow {
+  position: absolute;
+  left: 6%;
+  top: 87.5%;
+  color: #f6ece0;
+}
+
+.formats__paid-arrow .arrow {
+  width: 2.6vw;
+  height: 0.9vw;
+}
+
+.formats__paid-arrow .arrow path {
+  stroke-width: 1.6;
+}
+
+/* ---- centre + right top cards ---- */
+
+.formats__card--organic {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.formats__card--product {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.formats__photo--organic {
+  background-image: linear-gradient(160deg, #e6d3c0 0%, #c9a184 55%, #6d4a33 100%);
+}
+
+.formats__photo--product {
+  background-image: linear-gradient(160deg, #f0d6c4 0%, #dcaa8c 55%, #a97358 100%);
+}
+
+.formats__strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2%;
+  padding: 0 4.4%;
+  box-sizing: border-box;
+}
+
+.formats__strip h3 {
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: left center;
+}
+
+.formats__strip p {
+  margin: 0.62em 0 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.formats__strip-arrow .arrow {
+  width: 2.3vw;
+  height: 0.8vw;
+}
+
+.formats__strip-arrow .arrow path {
+  stroke-width: 1.8;
+}
+
+.formats__strip--dark {
+  height: 32.94%;
+  background: #1a0f07;
+  color: #f0e4d8;
+}
+
+.formats__strip--dark h3 {
+  font-size: 2.63vw;
+  transform: scaleX(0.75);
+  width: 133.3%;
+}
+
+.formats__strip--dark p {
+  font-size: 1.08vw;
+}
+
+.formats__strip--dark .formats__strip-arrow {
+  color: #c95d45;
+}
+
+.formats__strip--peach {
+  height: 31.5%;
+  background: #deac94;
+  color: #2a1a10;
+}
+
+.formats__strip--peach h3 {
+  font-size: 2.51vw;
+  transform: scaleX(0.8);
+  width: 125%;
+}
+
+.formats__strip--peach p {
+  font-size: 1.02vw;
+}
+
+.formats__strip--peach .formats__strip-arrow {
+  color: #2a1a10;
+}
+
+/* ---- bottom: portrait + testimonial ---- */
+
+.formats__card--testimonial {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 45.5% 54.5%;
+  background: #f0e4d8;
+}
+
+.formats__photo--portrait {
+  position: relative;
+  inset: auto;
+  background-image: linear-gradient(165deg, #e8d7c6 0%, #b58f74 50%, #4a3324 100%);
+}
+
+.formats__testi {
+  position: relative;
+}
+
+.formats__testi h3 {
+  position: absolute;
+  left: 13.6%;
+  top: 20.5%;
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-size: 4.87vw;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #2a1a10;
+  white-space: nowrap;
+  transform: scaleX(0.539);
+  transform-origin: left top;
+  width: 185.5%;
+}
+
+.formats__testi p {
+  position: absolute;
+  left: 9.1%;
+  top: 53%;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.08vw;
+  font-weight: 400;
+  color: #2a1a10;
+}
+
+.formats__play {
+  position: absolute;
+  left: 9.1%;
+  top: 66.8%;
+  display: grid;
+  place-items: center;
+  width: 3.89vw;
+  height: 3.89vw;
+  background: #c95d45;
+  border-radius: 50%;
+  transition: background-color 0.3s var(--ease);
+}
+
+.formats__play:hover {
+  background: #a8462f;
+}
+
+.formats__play .play-icon {
+  width: 34%;
+  height: 34%;
+  margin-left: 8%;
+  fill: none;
+  stroke: #f6ece0;
+  stroke-width: 1.6;
+}
+
+.formats__testi-arrow {
+  position: absolute;
+  right: 7.2%;
+  top: 76.4%;
+  color: #c95d45;
+}
+
+.formats__testi-arrow .arrow {
+  width: 3vw;
+  height: 1vw;
+}
+
+.formats__testi-arrow .arrow path {
+  stroke-width: 1.6;
+}
+
+/* ---- responsive ----
+   Desktop reproduction is the priority; below the reference proportions the
+   grid unstacks rather than being squeezed. */
+@media (max-width: 900px) {
+  .formats__stage {
+    aspect-ratio: auto;
+    padding: clamp(40px, 7vw, 72px) clamp(16px, 3vw, 32px);
+  }
+
+  .formats__cats,
+  .formats__heading,
+  .formats__sub,
+  .formats__grid {
+    position: static;
+    inset: auto;
+    height: auto;
+  }
+
+  .formats__cats {
+    flex-wrap: wrap;
+    gap: 3vw;
+    font-size: clamp(9px, 1.9vw, 13px);
+  }
+
+  .formats__heading {
+    margin-top: clamp(14px, 2.6vw, 24px);
+    font-size: 13.6vw;
+    white-space: normal;
+    transform: none;
+  }
+
+  .formats__sub {
+    margin-top: clamp(8px, 1.6vw, 14px);
+    font-size: clamp(13px, 2.4vw, 17px);
+  }
+
+  .formats__grid {
+    margin-top: clamp(24px, 4.5vw, 40px);
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    gap: 10px;
+  }
+
+  .formats__card {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    aspect-ratio: 4 / 3;
+  }
+
+  .formats__card--paid {
+    aspect-ratio: 3 / 4;
+  }
+
+  .formats__paid-title {
+    font-size: 15vw;
+    width: 160%;
+  }
+
+  .formats__paid-copy,
+  .formats__strip--dark p,
+  .formats__strip--peach p,
+  .formats__testi p {
+    font-size: clamp(12px, 2.6vw, 16px);
+  }
+
+  .formats__paid-arrow .arrow,
+  .formats__strip-arrow .arrow,
+  .formats__testi-arrow .arrow {
+    width: 34px;
+    height: 12px;
+  }
+
+  .formats__strip--dark h3,
+  .formats__strip--peach h3 {
+    font-size: 6.4vw;
+    width: 125%;
+  }
+
+  .formats__card--testimonial {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    aspect-ratio: 3 / 4;
+  }
+
+  .formats__testi h3 {
+    font-size: 9.6vw;
+    left: 8%;
+    top: 12%;
+    width: 125%;
+  }
+
+  .formats__testi p {
+    left: 8%;
+    top: 42%;
+  }
+
+  .formats__play {
+    left: 8%;
+    top: 58%;
+    width: 46px;
+    height: 46px;
+  }
+
+  .formats__testi-arrow {
+    right: 8%;
+    top: 62%;
+  }
+}
+
+/* ---- Process ----
+   Reproduces reference 6.png on its native 1672x941 (16:9) canvas. The stage
+   keeps that ratio, so every reference pixel maps to px/16.72 vw and each
+   value below is a measured coordinate rather than an estimate. */
+
+.process {
+  position: relative;
+  overflow: hidden;
+  background: #1e1610 url('/images/2nd image.png') center / cover no-repeat;
+  color: #e8ded1;
+}
+
+.process__stage {
+  position: relative;
+  width: 100%;
+  /* exact 16:9 so 1920w lands on 1080h with no sub-pixel scroll */
+  aspect-ratio: 16 / 9;
+}
+
+/* divider sits at the 25% panel boundary */
+.process__divider {
+  position: absolute;
+  left: 25%;
+  top: 0;
+  bottom: 8.8%;
+  width: 1px;
+  background: rgba(232, 222, 209, 0.14);
+}
+
+.process__path {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #d96a4a;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.process__path-head {
+  stroke-width: 2;
+}
+
+/* ---- left panel ---- */
+
+.process__panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  /* purely decorative copy (no links/buttons live here) but it was covering
+     the full stage above the step cards and silently blocking hover/click on
+     all four of them, including the existing play button */
+  pointer-events: none;
+}
+
+/* Reference caps are 108px on a 941 canvas; Oswald's cap is 0.81em so
+   font-size = 108/0.81 = 133px = 7.95vw, condensed to ~0.58x. */
+.process__heading {
+  position: absolute;
+  left: 2.81%;
+  top: 11.9%;
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-size: 7.95vw;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 0.985;
+  text-transform: uppercase;
+  color: #e8ded1;
+  white-space: nowrap;
+  transform: scaleX(0.517);
+  transform-origin: left top;
+  width: 193.4%;
+}
+
+.process__heading span {
+  display: block;
+}
+
+.process__inline-photo {
+  position: absolute;
+  left: 12.92%;
+  top: 27.74%;
+  width: 8.61%;
+  height: 11.69%;
+  z-index: 4;
+  border-radius: 0.72vw;
+  border: 1px solid rgba(232, 222, 209, 0.28);
+  background: linear-gradient(150deg, #b39177 0%, #6d4a33 55%, #2a1c12 100%);
+  background-size: cover;
+  background-position: center;
+}
+
+.process__lede {
+  position: absolute;
+  left: 2.99%;
+  top: 55.6%;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.14vw;
+  font-weight: 400;
+  color: #e8ded1;
+}
+
+.process__tick {
+  position: absolute;
+  left: 3.29%;
+  top: 61.1%;
+  width: 1px;
+  height: 18%;
+  background: linear-gradient(#e0805f 0%, #d96a4a 22%, rgba(217, 106, 74, 0.5) 100%);
+}
+
+.process__follow {
+  position: absolute;
+  left: 2.99%;
+  top: 81.4%;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.79vw;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d96a4a;
+}
+
+/* ---- process steps ---- */
+
+.process__step {
+  position: absolute;
+  z-index: 2;
+}
+
+.process__shot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.78vw;
+  border: 1px solid rgba(232, 222, 209, 0.3);
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.6s var(--ease);
+}
+
+.process__step:hover .process__shot {
+  transform: scale(1.045);
+}
+
+.process__step h3 {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  font-family: 'Oswald', var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #e8ded1;
+  white-space: nowrap;
+  transform-origin: left top;
+}
+
+.process__step p {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.02vw;
+  font-weight: 400;
+  line-height: 1.42;
+  color: rgba(232, 222, 209, 0.75);
+}
+
+.process__ico {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  color: #d96a4a;
+  transition: transform 0.3s var(--ease);
+}
+
+.process__step:hover .process__ico {
+  transform: scale(1.12);
+}
+
+.process__ico .ico {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* brief: x455 y309 w158 h267 */
+.process__step--brief {
+  left: 27.21%;
+  top: 32.84%;
+  width: 9.45%;
+  height: 28.37%;
+}
+
+.process__step--brief .process__shot {
+  background-image: linear-gradient(160deg, #d8c3a6 0%, #9b7c5c 50%, #33251a 100%);
+}
+
+.process__ico--brief {
+  left: 3%;
+  top: -16.5%;
+  width: 27%;
+  height: 10%;
+}
+
+/* concept: x693 y231 w175 h345 */
+.process__step--concept {
+  left: 41.45%;
+  top: 24.55%;
+  width: 10.47%;
+  height: 36.66%;
+}
+
+.process__step--concept .process__shot {
+  background-image: linear-gradient(160deg, #e2cdb4 0%, #9c7b5e 52%, #2e2118 100%);
+}
+
+.process__ico--concept {
+  left: 3%;
+  top: -13.5%;
+  width: 19%;
+  height: 9.5%;
+}
+
+/* create: x915 y88 w428 h475 -- the dominant stage */
+.process__step--create {
+  left: 54.73%;
+  top: 9.35%;
+  width: 25.6%;
+  height: 50.48%;
+}
+
+.process__step--create .process__shot {
+  border-radius: 0.9vw;
+  background-image: linear-gradient(155deg, #efd9bd 0%, #b98f68 45%, #4a3423 100%);
+}
+
+/* deliver: x1393 y279 w168 h297 */
+.process__step--deliver {
+  left: 83.31%;
+  top: 29.65%;
+  width: 10.05%;
+  height: 31.56%;
+}
+
+.process__step--deliver .process__shot {
+  background-image: linear-gradient(160deg, #dcc7ad 0%, #8f7357 52%, #2b2017 100%);
+}
+
+.process__ico--deliver {
+  left: 8%;
+  top: -15.5%;
+  width: 21%;
+  height: 11%;
+}
+
+/* ---- step labels (positions measured from the reference) ---- */
+
+.process__step--brief h3 {
+  top: 105.38%;
+  font-size: 2.66vw;
+  transform: scaleX(0.72);
+  width: 138.9%;
+}
+
+.process__step--brief p {
+  top: 127.75%;
+}
+
+.process__step--concept h3 {
+  top: 104.06%;
+  font-size: 2.73vw;
+  transform: scaleX(0.72);
+  width: 138.9%;
+}
+
+.process__step--concept p {
+  top: 121.45%;
+}
+
+.process__step--deliver h3 {
+  top: 105.39%;
+  font-size: 2.21vw;
+  transform: scaleX(0.72);
+  width: 138.9%;
+  color: rgba(232, 222, 209, 0.62);
+}
+
+.process__step--deliver p {
+  top: 124.92%;
+}
+
+/* ---- create row: camera icon + wordmark + play circle ---- */
+
+.process__create-row {
+  position: static;
+}
+
+.process__create-row h3 {
+  position: absolute;
+  left: 25.7%;
+  top: 103.6%;
+  font-size: 5.68vw;
+  transform: scaleX(0.667);
+  transform-origin: left top;
+  width: 149.9%;
+}
+
+.process__ico--camera {
+  position: absolute;
+  left: 6.31%;
+  top: 107.16%;
+  width: 11.21%;
+  height: 7.37%;
+}
+
+.process__play {
+  position: absolute;
+  left: 76.4%;
+  top: 105.68%;
+  width: 19.6%;
+  height: 18.1%;
+  color: #d96a4a;
+  transition: color 0.3s var(--ease);
+}
+
+.process__play:hover {
+  color: #e8ded1;
+}
+
+.process__play .ico {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.process__step--create p {
+  left: 26.87%;
+  top: 127.16%;
+  font-size: 1.2vw;
+  color: #e8ded1;
+}
+
+/* ---- ticker ---- */
+
+.process__ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 91.2%;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid rgba(217, 106, 74, 0.85);
+}
+
+.process__ticker p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  padding: 0 2.99%;
+  font-family: var(--font-body);
+  font-size: 0.84vw;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #d96a4a;
+}
+
+.process__ticker span {
+  white-space: nowrap;
+}
+
+.process__ticker i {
+  font-style: normal;
+  opacity: 0.7;
+}
+
+/* ---- responsive ----
+   Desktop reproduction is the priority; below it the stages unstack instead of
+   being squeezed against the fixed 16:9 canvas. */
+@media (max-width: 900px) {
+  .process__stage {
+    aspect-ratio: auto;
+    padding: clamp(40px, 8vw, 72px) clamp(20px, 5vw, 40px) 0;
+  }
+
+  .process__divider,
+  .process__path {
+    display: none;
+  }
+
+  .process__panel {
+    position: static;
+  }
+
+  .process__heading {
+    position: static;
+    font-size: 15vw;
+    width: 171.2%;
+  }
+
+  .process__inline-photo {
+    position: static;
+    width: 42%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin: clamp(16px, 4vw, 26px) 0 0;
+    border-radius: 12px;
+  }
+
+  .process__lede {
+    position: static;
+    margin-top: clamp(16px, 4vw, 26px);
+    font-size: clamp(14px, 3.4vw, 18px);
+  }
+
+  .process__tick {
+    position: static;
+    display: block;
+    width: 1px;
+    height: 60px;
+    margin: clamp(16px, 4vw, 24px) 0 0 2px;
+  }
+
+  .process__follow {
+    position: static;
+    margin-top: clamp(12px, 3vw, 18px);
+    font-size: clamp(10px, 2.6vw, 12px);
+  }
+
+  .process__step {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    margin-top: clamp(46px, 10vw, 74px);
+  }
+
+  .process__shot {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border-radius: 12px;
+  }
+
+  .process__step--create .process__shot {
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+  }
+
+  .process__step h3,
+  .process__step p,
+  .process__create-row {
+    position: static;
+    width: auto;
+  }
+
+  .process__step h3 {
+    margin-top: clamp(12px, 3vw, 18px);
+    font-size: 9vw;
+    transform: scaleX(0.78);
+    transform-origin: left center;
+    width: 128%;
+  }
+
+  .process__step p {
+    margin-top: clamp(6px, 1.6vw, 10px);
+    font-size: clamp(13px, 3.2vw, 16px);
+  }
+
+  .process__create-row {
+    display: flex;
+    align-items: center;
+    gap: 4vw;
+    margin-top: clamp(12px, 3vw, 18px);
+  }
+
+  .process__create-row h3 {
+    margin-top: 0;
+  }
+
+  .process__ico {
+    position: absolute;
+    left: 0;
+    top: -30px;
+    width: 30px;
+    height: 26px;
+  }
+
+  .process__ico--camera {
+    position: static;
+    width: 34px;
+    height: 20px;
+  }
+
+  .process__play {
+    width: 48px;
+    height: 48px;
+  }
+
+  .process__ticker {
+    position: static;
+    margin-top: clamp(40px, 9vw, 64px);
+    padding: 16px 0;
+  }
+
+  .process__ticker p {
+    padding: 0;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* ---- Voices ----
+   Reproduces reference 7.png on its native 1672x941 canvas. Every value below is
+   a measured reference coordinate: x% = px/1672, y% = px/941, and any absolute
+   length is px/16.72 vw. */
+
+.voices {
+  overflow: hidden;
+  background: #f0e4d8 url('/images/3rd image.png') center / cover no-repeat;
+  color: #2e1b0f;
+}
+
+.voices__stage {
+  position: relative;
+  width: 100%;
+  /* exact 16:9 so 1920w lands on 1080h with no sub-pixel scroll */
+  aspect-ratio: 16 / 9;
+}
+
+/* ---- eyebrow ---- */
+
+/* reference caps are 19px tall; Archivo's cap is 0.685em -> 27.74px = 1.6591vw */
+.voices__eyebrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6.972%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 1.6591vw;
+  font-weight: 500;
+  letter-spacing: 0.0973em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #251508;
+}
+
+/* ---- headline ---- */
+
+.voices__quote {
+  margin: 0;
+  font-weight: 400;
+}
+
+.voices__mark {
+  position: absolute;
+  left: 8.272%;
+  top: 7.296%;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  font-size: 14.952vw;
+  line-height: 1;
+  color: #c66e55;
+}
+
+/* reference caps are 56px tall; Roboto Condensed's cap is 0.71em -> 78.87px */
+.voices__line {
+  position: absolute;
+  font-family: 'Roboto Condensed', var(--font-body);
+  font-size: 4.7173vw;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: scaleX(var(--sx, 1));
+  transform-origin: left top;
+}
+
+.voices__line em {
+  font-style: normal;
+  color: #c4725c;
+}
+
+.voices__line--1 {
+  left: 18.68%;
+  top: 13.242%;
+}
+
+.voices__line--2a {
+  left: 9.52%;
+  top: 23.869%;
+}
+
+.voices__line--2b {
+  left: 45.18%;
+  top: 23.869%;
+}
+
+/* empty photo slot; it reads as a word inside line two */
+.voices__inline {
+  position: absolute;
+  left: 31.459%;
+  top: 24.017%;
+  width: 12.5%;
+  height: 7.439%;
+  border: 1px solid #e0a899;
+  border-radius: 0.718vw;
+}
+
+/* ---- carousel ---- */
+
+.voices__slide {
+  position: absolute;
+  margin: 0;
+  z-index: 2;
+  border: 1px solid rgba(46, 27, 15, 0.3);
+  border-radius: 0.36vw;
+  padding: 0.06vw;
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+
+/* the frames are still empty placeholders, so the hover cue is the frame
+   itself responding rather than a photo zoom */
+.voices__slide:hover {
+  transform: scale(1.03);
+  border-color: rgba(196, 114, 92, 0.75);
+}
+
+.voices__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.24vw;
+}
+
+/* the two flanking slots sit behind the live one and read as inactive */
+.voices__slide--prev,
+.voices__slide--next {
+  top: 39.745%;
+  width: 13.517%;
+  height: 37.513%;
+}
+
+.voices__slide--prev {
+  left: 24.761%;
+}
+
+.voices__slide--next {
+  left: 61.423%;
+}
+
+/* the live slot overlaps both flanking slots */
+.voices__slide--current {
+  left: 37.261%;
+  top: 36.238%;
+  width: 25.179%;
+  height: 43.571%;
+  z-index: 5;
+  border-color: rgba(46, 27, 15, 0.5);
+  border-radius: 0.42vw;
+  /* cream gap between the rule and the slot, so the background shows through */
+  padding: 0.18vw;
+  /* a whisper of cream so the live slot reads as sitting in front of the two
+     flanking slots instead of letting their edges show through */
+  background: rgba(250, 240, 230, 0.62);
+}
+
+/* ---- arrows ---- */
+
+.voices__arrow {
+  position: absolute;
+  top: 53.826%;
+  width: 3.409%;
+  aspect-ratio: 1;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(46, 27, 15, 0.06);
+  border-radius: 50%;
+  background: #f8ece2;
+  box-shadow: 0 0.12vw 0.5vw rgba(70, 45, 28, 0.07);
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.voices__arrow:hover {
+  background: #fdf6ee;
+  transform: scale(1.06);
+}
+
+.voices__arrow--prev {
+  left: 18.331%;
+}
+
+.voices__arrow--next {
+  left: 77.302%;
+}
+
+.voices__arrow--next .chev {
+  transform: scaleX(-1);
+}
+
+.chev {
+  display: block;
+  width: 0.897vw;
+  height: 1.615vw;
+  fill: none;
+  stroke: #2e1b0f;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- position markers ---- */
+
+.voices__dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 82.04%;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  /* the reference group sits 3.5px left of the true centre */
+  padding-right: 0.42vw;
+  gap: 1.555vw;
+}
+
+.voices__dot {
+  width: 2.1531vw;
+  height: 0.1794vw;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgba(46, 27, 15, 0.85);
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease);
+}
+
+.voices__dot:hover {
+  background: #c4725c;
+}
+
+.voices__dot--active {
+  width: 3.4091vw;
+  height: 0.2392vw;
+  margin-top: -0.06vw;
+  background: #d45c3e;
+  cursor: default;
+}
+
+/* ---- attribution ---- */
+
+.voices__name,
+.voices__role {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  line-height: 1;
+  text-transform: uppercase;
+  color: #2a1810;
+}
+
+.voices__name {
+  top: 84.583%;
+  font-size: 1.2223vw;
+  font-weight: 500;
+  letter-spacing: 0.087em;
+}
+
+.voices__role {
+  top: 87.362%;
+  font-size: 1.0478vw;
+  font-weight: 400;
+  letter-spacing: 0.1027em;
+}
+
+.voices__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 91.711%;
+  height: 1px;
+  background: rgba(46, 27, 15, 0.47);
+}
+
+/* ---- brand navigation ---- */
+
+.voices__brands {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 94.481%;
+  z-index: 6;
+}
+
+.voices__brand {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 1.0478vw;
+  font-weight: 500;
+  letter-spacing: 0.113em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #2a1810;
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+
+.voices__brand:nth-child(1) {
+  left: 22.219%;
+}
+
+.voices__brand:nth-child(2) {
+  left: 49.821%;
+}
+
+.voices__brand:nth-child(3) {
+  left: 78.349%;
+}
+
+.voices__brand:hover {
+  color: #c4725c;
+}
+
+.voices__brand.is-active {
+  color: #c25839;
+}
+
+/* ---- responsive ----
+   The 1920x1080 reproduction is the target; below it the fixed canvas is
+   abandoned so the headline can flow instead of being squeezed. */
+@media (max-width: 900px) {
+  .voices__stage {
+    aspect-ratio: auto;
+    padding: clamp(40px, 9vw, 72px) clamp(20px, 5vw, 40px) 0;
+  }
+
+  .voices__eyebrow {
+    position: static;
+    font-size: clamp(11px, 2.9vw, 14px);
+  }
+
+  .voices__quote {
+    display: block;
+    margin-top: clamp(20px, 5vw, 34px);
+    text-align: center;
+  }
+
+  .voices__mark {
+    position: static;
+    display: block;
+    font-size: clamp(64px, 17vw, 110px);
+  }
+
+  .voices__line {
+    position: static;
+    display: inline;
+    transform: none;
+    font-size: clamp(26px, 7.4vw, 46px);
+    white-space: normal;
+  }
+
+  /* the runs are separate elements, so restore the word breaks they imply */
+  .voices__line--1 {
+    display: block;
+  }
+
+  .voices__line--2a::after,
+  .voices__line--2b::before {
+    content: ' ';
+  }
+
+  .voices__inline {
+    position: static;
+    display: inline-block;
+    width: 34vw;
+    height: 11vw;
+    vertical-align: middle;
+    border-radius: 8px;
+  }
+
+  .voices__slide {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    margin-top: clamp(26px, 6vw, 40px);
+    border-radius: 8px;
+  }
+
+  .voices__slide--prev,
+  .voices__slide--next {
+    display: none;
+  }
+
+  .voices__frame {
+    aspect-ratio: 1 / 1;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .voices__arrow {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 46px;
+  }
+
+  .voices__arrow--prev {
+    float: left;
+    margin-top: clamp(18px, 4vw, 26px);
+  }
+
+  .voices__arrow--next {
+    float: right;
+    margin-top: clamp(18px, 4vw, 26px);
+  }
+
+  .chev {
+    width: 12px;
+    height: 22px;
+  }
+
+  .voices__dots {
+    position: static;
+    clear: both;
+    padding-top: clamp(22px, 5vw, 34px);
+    gap: 18px;
+  }
+
+  .voices__dot {
+    width: 30px;
+    height: 2px;
+  }
+
+  .voices__dot--active {
+    width: 46px;
+    height: 3px;
+    margin-top: -0.5px;
+  }
+
+  .voices__name,
+  .voices__role {
+    position: static;
+    margin-top: clamp(14px, 3.4vw, 20px);
+  }
+
+  .voices__name {
+    font-size: clamp(12px, 3.2vw, 15px);
+  }
+
+  .voices__role {
+    margin-top: clamp(6px, 1.6vw, 9px);
+    font-size: clamp(10px, 2.8vw, 13px);
+  }
+
+  .voices__rule {
+    position: static;
+    display: block;
+    margin-top: clamp(26px, 6vw, 40px);
+  }
+
+  .voices__brands {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(16px, 4vw, 24px) 0;
+  }
+
+  .voices__brand {
+    position: static;
+    transform: none;
+    font-size: clamp(10px, 2.6vw, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voices__arrow,
+  .voices__dot,
+  .voices__brand,
+  .voices__slide {
+    transition: none;
+  }
+
+  .voices__arrow:hover,
+  .voices__slide:hover {
+    transform: none;
+  }
+}
+
+/* ---- Contact ----
+   Reproduces reference 8.png on its native 1672x941 canvas. The stage is locked
+   to 16:9, so one reference pixel equals 0.0598vw on both axes; stage-level
+   offsets use x/1672 and y/941, offsets inside the form card use vw. */
+
+.contact {
+  position: relative;
+  overflow: hidden;
+  background: #1a120c url('/images/2nd image.png') center / cover no-repeat;
+  color: #efe1cf;
+}
+
+/* Measured across a 10-point grid: the reference runs at ~0.4-0.6x the
+   luminance of the supplied asset, so a flat tint is required to match it.
+   Deliberately flat, not a gradient. */
+.contact__tint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(6, 5, 4, 0.52);
+  pointer-events: none;
+}
+
+.contact__stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  /* exact 16:9 so 1920w lands on 1080h with no sub-pixel scroll */
+  aspect-ratio: 16 / 9;
+}
+
+/* ---- left headline ----
+   Reference caps are 122px on a 941 canvas; Big Shoulders Display has a 0.8em
+   cap, so 152.5px = 9.1195vw, condensed to ~0.76x with -0.0275em tracking. */
+
+.contact__heading {
+  margin: 0;
+  font-weight: 400;
+}
+
+.contact__line {
+  position: absolute;
+  z-index: 3;
+  font-family: 'Big Shoulders Display', 'Oswald', var(--font-display);
+  font-size: 8.9743vw;
+  font-weight: 500;
+  letter-spacing: -0.0275em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f1e4d2;
+  transform: scaleX(var(--sx));
+  transform-origin: left top;
+}
+
+.contact__line--1 {
+  --sx: 0.7761;
+  left: 5.317%;
+  top: 10.712%;
+}
+
+.contact__line--2a {
+  --sx: 0.7812;
+  left: 5.335%;
+  top: 26.121%;
+}
+
+.contact__line--2b {
+  --sx: 0.7542;
+  left: 30.58%;
+  top: 26.121%;
+}
+
+/* empty photo slot; it reads as a word inside line two */
+.contact__inline {
+  position: absolute;
+  z-index: 3;
+  left: 19.557%;
+  top: 27.524%;
+  width: 10.227%;
+  height: 12.752%;
+  border: 1px solid rgba(241, 228, 210, 0.34);
+  border-radius: 0.957vw;
+}
+
+.contact__sub {
+  position: absolute;
+  z-index: 3;
+  left: 5.742%;
+  top: 43.73%;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.4833vw;
+  font-weight: 400;
+  letter-spacing: 0.007em;
+  line-height: 1;
+  color: #efe1cf;
+}
+
+/* ---- creator cut-out slot ----
+   Reference silhouette: x 20%-47%, head at y ~44%, cropped by the rule at
+   91.6%. Left intentionally empty until a transparent cut-out asset exists;
+   adding `background: url(...) bottom center / contain no-repeat` is enough. */
+.contact__model {
+  position: absolute;
+  z-index: 2;
+  left: 20%;
+  bottom: 8.395%;
+  width: 27%;
+  height: 49.5%;
+}
+
+/* ---- email ---- */
+
+.contact__mail {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: 74.601%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.contact__mail-icon {
+  display: block;
+  margin-left: 5.802%;
+  width: 2.153%;
+  color: #c4694a;
+}
+
+.contact__mail-icon .ico {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 36 / 27;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+
+.contact__mail a {
+  margin-left: 1.554%;
+  font-family: var(--font-body);
+  font-size: 1.2201vw;
+  font-weight: 400;
+  letter-spacing: 0.33em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #efe1cf;
+  white-space: nowrap;
+  transform: scaleX(0.7);
+  transform-origin: left center;
+  transition: color 0.3s var(--ease);
+}
+
+.contact__mail a:hover {
+  color: #e39877;
+}
+
+/* ---- form card ---- */
+
+.contact__card {
+  position: absolute;
+  z-index: 5;
+  left: 53.289%;
+  top: 7.97%;
+  width: 42.404%;
+  height: 80.021%;
+  border: 0.12vw solid #c4785a;
+  border-radius: 1.017vw;
+  background: #efe1d1;
+  /* the reference lifts the wall around the card; that glow, nothing heavier */
+  box-shadow: 0 0 5.5vw rgba(203, 116, 83, 0.3);
+  color: #23150d;
+}
+
+/* reference caps are 47.5px; 47.5/0.8 = 59.375px = 3.5506vw */
+.contact__card-title {
+  position: absolute;
+  left: 3.427vw;
+  top: 2.485vw;
+  margin: 0;
+  font-family: 'Big Shoulders Display', 'Oswald', var(--font-display);
+  font-size: 3.5506vw;
+  font-weight: 500;
+  letter-spacing: 0.1022em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #23150d;
+  transform: scaleX(0.839);
+  transform-origin: left top;
+}
+
+.contact__card-intro {
+  position: absolute;
+  left: 3.528vw;
+  top: 6.8996vw;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.13vw;
+  font-weight: 400;
+  letter-spacing: 0.0036em;
+  line-height: 1;
+  color: #2b1a11;
+}
+
+/* ---- fields: underline only, never boxed ---- */
+
+.contact__f {
+  position: absolute;
+  left: 3.528vw;
+  right: 3.767vw;
+  display: block;
+}
+
+.contact__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-body);
+  font-size: 0.96vw;
+  font-weight: 500;
+  letter-spacing: 0.168em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #2e1d12;
+  transform: scaleX(0.85);
+  transform-origin: left top;
+}
+
+.contact__f input,
+.contact__f select,
+.contact__f textarea {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(45, 29, 20, 0.65);
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 1.34vw;
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+  color: #23150d;
+  appearance: none;
+  outline: none;
+  resize: none;
+  transition: border-color 0.3s var(--ease);
+}
+
+.contact__f input::placeholder,
+.contact__f textarea::placeholder {
+  color: #9f9790;
+  opacity: 1;
+}
+
+.contact__f:focus-within input,
+.contact__f:focus-within select,
+.contact__f:focus-within textarea {
+  border-bottom-color: #c8896f;
+}
+
+/* the reference shows the name field in its filled state: coral underline */
+.contact__f--name input {
+  border-bottom-color: #c8896f;
+}
+
+/* label cap tops 181 / 284 / 371 / 455 / 537 and underlines at
+   239 / 328 / 410 / 492 / 600, measured from the card's padding box */
+.contact__f--name {
+  top: 10.65vw;
+}
+
+.contact__f--name input {
+  top: 1.256vw;
+  height: 2.392vw;
+}
+
+.contact__f--email {
+  top: 16.81vw;
+}
+
+.contact__f--email input {
+  top: 1.076vw;
+  height: 1.555vw;
+}
+
+.contact__f--type {
+  top: 22.012vw;
+}
+
+.contact__f--type select {
+  top: 1.076vw;
+  height: 1.256vw;
+  cursor: pointer;
+}
+
+.contact__chevron {
+  position: absolute;
+  right: 0.538vw;
+  top: 0.12vw;
+  display: block;
+  width: 1.196vw;
+  color: #23150d;
+  pointer-events: none;
+}
+
+.contact__chevron .ico {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 20 / 11;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contact__f--budget {
+  top: 27.036vw;
+}
+
+.contact__f--budget input {
+  top: 1.076vw;
+  height: 1.136vw;
+}
+
+.contact__f--idea {
+  top: 31.939vw;
+}
+
+.contact__f--idea textarea {
+  top: 1.076vw;
+  height: 2.691vw;
+  overflow: hidden;
+}
+
+/* ---- submit ---- */
+
+.contact__submit {
+  position: absolute;
+  left: 3.528vw;
+  right: 3.767vw;
+  top: 37.61vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.648vw;
+  /* the reference centres the label 35px left of the button centre */
+  padding: 0 4.186vw 0 0;
+  border: 0;
+  border-radius: 0.3vw;
+  background: #b7523d;
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease);
+}
+
+.contact__submit:hover {
+  background: #c25c45;
+}
+
+.contact__submit > span:first-child {
+  font-family: var(--font-body);
+  font-size: 1.136vw;
+  font-weight: 500;
+  letter-spacing: 0.214em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fdf9f3;
+  transform: scaleX(0.88);
+}
+
+/* the plane sits toward the right edge; the label stays optically centred */
+.contact__plane {
+  position: absolute;
+  right: 5.802vw;
+  display: block;
+  width: 1.735vw;
+  color: #fdf9f3;
+}
+
+.contact__plane .ico {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 29 / 28;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.contact__note {
+  position: absolute;
+  left: 3.528vw;
+  right: 3.767vw;
+  top: 42.21vw;
+  margin: 0;
+  /* the reference centres the note 21px left of the content centre */
+  padding-right: 2.513vw;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 1.048vw;
+  font-weight: 400;
+  letter-spacing: -0.0454em;
+  line-height: 1;
+  color: #2b1a11;
+}
+
+/* ---- bottom rule + ticker ---- */
+
+.contact__rule {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  top: 91.605%;
+  height: 0.1vw;
+  background: #bd6a4b;
+}
+
+.contact__ticker {
+  position: absolute;
+  z-index: 10;
+  left: 2.153%;
+  right: 0.718%;
+  top: 91.711%;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* nudges the cap band, not the line box, onto the reference centreline */
+  padding-top: 0.12vw;
+  font-family: var(--font-body);
+  font-size: 1.048vw;
+  font-weight: 500;
+  letter-spacing: 0.217em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #efe1cf;
+}
+
+.contact__ticker span {
+  white-space: nowrap;
+}
+
+.contact__ticker .is-accent {
+  color: #c4664a;
+}
+
+.contact__ticker i {
+  font-style: normal;
+  color: #c4664a;
+}
+
+/* ---- responsive ----
+   The 1920x1080 reproduction is the target; below it the fixed canvas is
+   abandoned so the headline and the card can flow. */
+@media (max-width: 1080px) {
+  .contact__stage {
+    aspect-ratio: auto;
+    padding: clamp(40px, 8vw, 70px) clamp(20px, 5vw, 44px) 0;
+  }
+
+  .contact__heading {
+    display: block;
+  }
+
+  .contact__line {
+    position: static;
+    display: inline;
+    transform: none;
+    font-size: clamp(46px, 13vw, 104px);
+    letter-spacing: -0.01em;
+    white-space: normal;
+  }
+
+  .contact__line--1 {
+    display: block;
+  }
+
+  .contact__line--2a::after,
+  .contact__line--2b::before {
+    content: ' ';
+  }
+
+  .contact__inline {
+    position: static;
+    display: inline-block;
+    width: 26vw;
+    height: 18vw;
+    vertical-align: middle;
+    border-radius: 12px;
+  }
+
+  .contact__sub {
+    position: static;
+    margin-top: clamp(18px, 4vw, 28px);
+    font-size: clamp(15px, 2.4vw, 21px);
+  }
+
+  .contact__model {
+    display: none;
+  }
+
+  .contact__mail {
+    position: static;
+    margin-top: clamp(20px, 4vw, 30px);
+  }
+
+  .contact__mail-icon {
+    margin-left: 0;
+    width: 26px;
+  }
+
+  .contact__mail a {
+    margin-left: 14px;
+    font-size: clamp(11px, 1.6vw, 14px);
+    letter-spacing: 0.24em;
+    transform: none;
+  }
+
+  .contact__card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    margin: clamp(34px, 7vw, 60px) 0 0;
+    padding: clamp(28px, 5vw, 46px) clamp(22px, 4.4vw, 42px) clamp(22px, 4vw, 34px);
+    border-width: 1.5px;
+    border-radius: 16px;
+    box-shadow: none;
+  }
+
+  .contact__card-title,
+  .contact__card-intro,
+  .contact__f,
+  .contact__submit,
+  .contact__note {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+  }
+
+  .contact__card-title {
+    font-size: clamp(38px, 7vw, 58px);
+    letter-spacing: 0.06em;
+    transform: none;
+  }
+
+  .contact__card-intro {
+    margin-top: 8px;
+    font-size: clamp(14px, 2vw, 18px);
+    letter-spacing: 0;
+  }
+
+  .contact__f {
+    position: relative;
+    margin-top: clamp(24px, 4vw, 34px);
+  }
+
+  .contact__label {
+    position: static;
+    display: block;
+    font-size: clamp(11px, 1.5vw, 13px);
+    letter-spacing: 0.18em;
+    transform: none;
+  }
+
+  .contact__f input,
+  .contact__f select,
+  .contact__f textarea {
+    position: static;
+    height: auto;
+    margin-top: 10px;
+    padding-bottom: 8px;
+    font-size: clamp(15px, 2.1vw, 18px);
+    letter-spacing: 0;
+  }
+
+  .contact__f--idea textarea {
+    min-height: 64px;
+  }
+
+  .contact__chevron {
+    top: auto;
+    right: 0;
+    bottom: 12px;
+    width: 16px;
+  }
+
+  .contact__submit {
+    display: flex;
+    width: 100%;
+    margin-top: clamp(26px, 5vw, 38px);
+    padding: 0;
+    height: 58px;
+  }
+
+  .contact__submit > span:first-child {
+    font-size: clamp(12px, 1.7vw, 15px);
+    letter-spacing: 0.2em;
+    transform: none;
+  }
+
+  .contact__plane {
+    right: 22px;
+    width: 22px;
+  }
+
+  .contact__note {
+    margin-top: 14px;
+    padding-right: 0;
+    font-size: clamp(11px, 1.6vw, 13px);
+    letter-spacing: 0;
+  }
+
+  .contact__rule {
+    position: static;
+    display: block;
+    margin-top: clamp(30px, 6vw, 50px);
+    height: 1px;
+  }
+
+  .contact__ticker {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 16px 0;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+}
